@@ -87,8 +87,8 @@ def _click_and_wake(page) -> None:
         return
     frame.locator(WAKE_BUTTON).first.click(timeout=30_000)
     _wait_until_gone(page, WAKE_BUTTON, timeout_ms=WAKE_DETACH_TIMEOUT_MS)
-    # Streamlit 側の DOM 変更で selector が外れても、sleep 解除を優先判定する
-    _wait_for_ready_in_frames(page, timeout_ms=WAKE_READY_TIMEOUT_MS)
+    if not _wait_for_ready_in_frames(page, timeout_ms=WAKE_READY_TIMEOUT_MS):
+        raise PlaywrightTimeoutError("Wake button disappeared, but app did not become ready in time")
 
 
 def visit(page, url: str) -> str:
@@ -98,6 +98,10 @@ def visit(page, url: str) -> str:
 
     # sleep ボタンまたはアプリ本体（iframe 内含む）の描画完了を待つ
     detected = _wait_for_button_or_ready(page, timeout_ms=INITIAL_DETECT_TIMEOUT_MS)
+    if detected == "timeout":
+        raise PlaywrightTimeoutError(
+            f"Timed out after {INITIAL_DETECT_TIMEOUT_MS}ms waiting for sleep button or app container"
+        )
 
     state = "already-awake"
     if detected == "sleep":
