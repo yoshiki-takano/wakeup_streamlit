@@ -1,7 +1,7 @@
 name: keepalive
 on:
   schedule:
-    - cron: "50 * * * *"        # UTC基準。GitHub側のスキップ対策として毎時試行（12hスリープ回避）
+    - cron: "35 * * * *"        # UTC基準。GitHub側のスキップ対策として毎時試行（12hスリープ回避）
   workflow_dispatch:            # 手動実行用
 concurrency:
   group: keepalive
